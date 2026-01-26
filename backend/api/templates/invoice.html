@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facture {{ invoice.invoice_number }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            font-size: 12px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #DC2626;
+        }
+        .logo-section {
+            flex: 1;
+        }
+        .logo-section img {
+            max-width: 120px;
+            max-height: 50px;
+            margin-bottom: 10px;
+            display: block;
+            object-fit: contain;
+        }
+        .company-info {
+            flex: 1;
+            text-align: right;
+        }
+        .company-info h2 {
+            color: #DC2626;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .company-info p {
+            font-size: 11px;
+            color: #666;
+            margin: 2px 0;
+        }
+        .invoice-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .invoice-details {
+            flex: 1;
+        }
+        .client-details {
+            flex: 1;
+            text-align: right;
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #DC2626;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .info-row {
+            margin-bottom: 5px;
+            font-size: 11px;
+        }
+        .info-label {
+            font-weight: bold;
+            display: inline-block;
+            width: 120px;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+        }
+        .items-table thead {
+            background-color: #DC2626;
+            color: white;
+        }
+        .items-table th {
+            padding: 12px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .items-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+            font-size: 11px;
+        }
+        .items-table tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .totals {
+            margin-top: 20px;
+            margin-left: auto;
+            width: 300px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 11px;
+        }
+        .total-row.total-final {
+            font-size: 16px;
+            font-weight: bold;
+            padding-top: 15px;
+            border-top: 2px solid #DC2626;
+            margin-top: 10px;
+            color: #DC2626;
+        }
+        .total-label {
+            font-weight: bold;
+        }
+        .notes-section {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        .notes-section h3 {
+            font-size: 12px;
+            color: #DC2626;
+            margin-bottom: 10px;
+        }
+        .notes-section p {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.8;
+        }
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+        }
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header avec logo -->
+        <div class="header">
+            <div class="logo-section">
+                {% if site_settings and site_settings.logo %}
+                    <img src="{{ logo_path }}" alt="{{ site_settings.site_name|default:'Logo' }}" />
+                {% else %}
+                    <h2 style="color: #DC2626; font-size: 24px; margin-bottom: 5px;">
+                        {{ site_settings.site_name|default:"Services Locaux" }}
+                    </h2>
+                {% endif %}
+                <p style="font-size: 11px; color: #666; margin-top: 5px;">
+                    {{ site_settings.site_tagline|default:"Votre partenaire de confiance" }}
+                </p>
+            </div>
+            <div class="company-info">
+                <h2>FACTURE</h2>
+                <p>Plateau, Abidjan</p>
+                <p>Côte d'Ivoire</p>
+                <p>Tél: +225 01 23 45 67 89</p>
+                <p>Email: contact@serviceslocaux.ci</p>
+            </div>
+        </div>
+
+        <!-- Informations facture et client -->
+        <div class="invoice-info">
+            <div class="invoice-details">
+                <div class="section-title">Informations facture</div>
+                <div class="info-row">
+                    <span class="info-label">Numéro:</span>
+                    <strong>{{ invoice.invoice_number }}</strong>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Date:</span>
+                    {{ invoice.invoice_date|date:"d/m/Y" }}
+                </div>
+                {% if invoice.due_date %}
+                <div class="info-row">
+                    <span class="info-label">Échéance:</span>
+                    {{ invoice.due_date|date:"d/m/Y" }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="client-details">
+                <div class="section-title">Client</div>
+                <div class="info-row">
+                    <strong>{{ quote_request.client_name }}</strong>
+                </div>
+                <div class="info-row">
+                    {{ quote_request.location }}
+                </div>
+                <div class="info-row">
+                    {{ quote_request.client_email }}
+                </div>
+                <div class="info-row">
+                    {{ quote_request.client_phone }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Détails du service -->
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th class="text-center">Quantité</th>
+                    <th class="text-right">Prix unitaire</th>
+                    <th class="text-right">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>{{ quote_request.service.name }}</strong>
+                        {% if quote_request.additional_info %}
+                            <br>
+                            <small style="color: #666;">
+                                {% if quote_request.additional_info.typeAide %}
+                                    Type d'aide: {{ quote_request.additional_info.typeAide }}<br>
+                                {% endif %}
+                                {% if quote_request.additional_info.sousTypeAide %}
+                                    Sous-type: {{ quote_request.additional_info.sousTypeAide }}<br>
+                                {% endif %}
+                                {% if quote_request.additional_info.besoins %}
+                                    Besoins: {{ quote_request.additional_info.besoins|join:", " }}<br>
+                                {% endif %}
+                                {% if quote_request.additional_info.message %}
+                                    Message: {{ quote_request.additional_info.message|truncatewords:20 }}
+                                {% endif %}
+                            </small>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">1</td>
+                    <td class="text-right">{{ invoice.subtotal|floatformat:2 }} {{ invoice.get_currency_display }}</td>
+                    <td class="text-right">{{ invoice.subtotal|floatformat:2 }} {{ invoice.get_currency_display }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Totaux -->
+        <div class="totals">
+            <div class="total-row">
+                <span class="total-label">Sous-total HT:</span>
+                <span>{{ invoice.subtotal|floatformat:2 }} {{ invoice.get_currency_display }}</span>
+            </div>
+            {% if invoice.tax_rate > 0 %}
+            <div class="total-row">
+                <span class="total-label">TVA ({{ invoice.tax_rate }}%):</span>
+                <span>{{ invoice.tax_amount|floatformat:2 }} {{ invoice.get_currency_display }}</span>
+            </div>
+            {% endif %}
+            <div class="total-row total-final">
+                <span class="total-label">Total TTC:</span>
+                <span>{{ invoice.total|floatformat:2 }} {{ invoice.get_currency_display }}</span>
+            </div>
+        </div>
+
+        <!-- Notes et conditions -->
+        {% if invoice.notes or invoice.payment_terms %}
+        <div class="notes-section">
+            {% if invoice.payment_terms %}
+            <h3>Conditions de paiement</h3>
+            <p>{{ invoice.payment_terms }}</p>
+            {% endif %}
+            {% if invoice.notes %}
+            <h3>Notes</h3>
+            <p>{{ invoice.notes }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Merci de votre confiance !</p>
+            <p>{{ site_settings.site_name|default:"Services Locaux" }} - {{ site_settings.site_tagline|default:"Votre partenaire de confiance" }}</p>
+        </div>
+    </div>
+</body>
+</html>
+
